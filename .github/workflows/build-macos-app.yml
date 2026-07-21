@@ -1,0 +1,79 @@
+name: Build macOS App
+
+on:
+  workflow_dispatch:   # 允许手动触发
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - runner: macos-13      # Intel x86_64
+            arch: x86_64
+          - runner: macos-14      # Apple Silicon arm64
+            arch: arm64
+    runs-on: ${{ matrix.os.runner }}
+
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --quiet pyinstaller opencv-python numpy
+
+      - name: Install ffmpeg and dylibbundler
+        run: brew install --quiet ffmpeg dylibbundler
+
+      - name: Bundle ffmpeg with its dynamic libraries
+        run: |
+          FFMPEG_BIN="$(which ffmpeg)"
+          echo "ffmpeg path: $FFMPEG_BIN"
+          rm -rf _ffmpeg_bundle
+          mkdir -p _ffmpeg_bundle
+          dylibbundler -od -b -x "$FFMPEG_BIN" -d _ffmpeg_bundle -p @loader_path/
+          echo "Bundled files:"
+          ls -la _ffmpeg_bundle/
+
+      - name: Build PyInstaller
+        run: |
+          ADD_BIN="--add-binary _ffmpeg_bundle/ffmpeg:ffmpeg"
+          shopt -s nullglob
+          for lib in _ffmpeg_bundle/*.dylib; do
+            ADD_BIN="$ADD_BIN --add-binary $lib:ffmpeg"
+          done
+          shopt -u nullglob
+
+          python3 -m PyInstaller \
+            --onefile \
+            --windowed \
+            --noconfirm \
+            --clean \
+            --name "视频黑边检测工具" \
+            $ADD_BIN \
+            check_black_bars_gui.py
+
+      - name: Verify output
+        run: |
+          echo "=== dist/ contents ==="
+          ls -la dist/
+          echo "=== .app structure ==="
+          ls -la dist/视频黑边检测工具.app/Contents/MacOS/
+
+      - name: Package as zip
+        run: |
+          cd dist
+          zip -r "视频黑边检测工具_macOS-${{ matrix.os.arch }}.zip" "视频黑边检测工具.app"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 视频黑边检测工具_macOS-${{ matrix.os.arch }}
+          path: dist/视频黑边检测工具_macOS-${{ matrix.os.arch }}.zip
+          retention-days: 7

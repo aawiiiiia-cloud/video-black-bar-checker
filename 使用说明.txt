@@ -1,0 +1,60 @@
+视频黑边检测工具 - 使用说明
+================================================
+
+Mac 用户 → 看"方式一"，Windows 用户 → 看"方式二"。
+
+────────────────────────────────────────────
+方式一（推荐★）：Mac → 双击「启动.command」
+────────────────────────────────────────────
+
+  什么都不用提前装，双击自动搞定一切。
+
+  首次使用步骤：
+    1. 双击「启动.command」
+
+      * 如果弹窗提示"无法打开"或被拦截：
+        → 右键点「启动.command」→ 选「打开」
+        → 再点一次「打开」即可
+        （这是 macOS 安全机制，只拦首次，后续双击正常）
+
+    2. 脚本自动检测环境，缺什么装什么：
+       ├─ 没 Python → 自动 brew install python
+       ├─ 没 opencv/numpy → 自动 pip install
+       ├─ 没 ffmpeg → 自动 brew install ffmpeg
+       └─ 都齐了 → 直接启动程序
+
+    3. 后续再运行，直接双击启动，不再重复安装。
+
+  唯一前提：Mac 上需要有 Homebrew（macOS 包管理器）。
+  如果没有，脚本会提示一条安装命令，复制粘到终端执行即可：
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+────────────────────────────────────────────
+方式二：Windows → 双击「启动_Windows.bat」
+────────────────────────────────────────────
+
+  前提：已安装 Python（勾选 "Add Python to PATH"）
+
+  1. 安装 Python: https://www.python.org/downloads/
+  2. 终端执行: pip install opencv-python numpy
+  3. 双击「启动_Windows.bat」
+
+────────────────────────────────────────────
+方式三（高级）：Mac 打包为免安装 .app
+────────────────────────────────────────────
+
+  适用于分发给多位 Mac 用户、且不想每人装 Homebrew 的场景。
+  运行 build_mac.command，生成 dist/视频黑边检测工具.app。
+  终端进入本文件夹后执行：
+    chmod +x build_mac.command
+    ./build_mac.command
+
+────────────────────────────────────────────
+文件清单
+────────────────────────────────────────────
+  check_black_bars_gui.py   主程序（跨平台）
+  启动.command              Mac 全自动启动器（推荐双击）
+  启动_Windows.bat          Windows 启动脚本
+  build_mac.command         Mac 打包脚本（高级）
+  requirements.txt          Python 依赖清单
+  使用说明.txt              本文件
