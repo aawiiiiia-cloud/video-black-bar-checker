@@ -38,6 +38,7 @@ jobs:
           rm -rf _ffmpeg_bundle
           mkdir -p _ffmpeg_bundle
           dylibbundler -od -b -x "$FFMPEG_BIN" -d _ffmpeg_bundle -p @loader_path/
+          cp "$FFMPEG_BIN" _ffmpeg_bundle/ffmpeg
           echo "Bundled files:"
           ls -la _ffmpeg_bundle/
 
