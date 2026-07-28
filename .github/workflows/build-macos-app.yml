@@ -22,16 +22,9 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: 1
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
       - name: Install Python dependencies
-        run: python3 -m pip install --quiet pyinstaller opencv-python numpy
+        run: python3 -m pip install --quiet --break-system-packages pyinstaller opencv-python numpy
+
 
       - name: Install ffmpeg and dylibbundler
         run: brew install --quiet ffmpeg dylibbundler
