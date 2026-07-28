@@ -38,8 +38,16 @@ fi
 # ── 3. 安装构建依赖 ──
 echo
 echo "[3/5] 安装构建依赖 (pyinstaller / opencv / numpy / ffmpeg / dylibbundler)..."
-pip3 install --upgrade pip
-pip3 install pyinstaller opencv-python numpy
+pip3 install --upgrade pip 2>/tmp/pip_err.log || pip3 install --upgrade pip --break-system-packages
+if pip3 install pyinstaller opencv-python numpy 2>/tmp/pip_err.log; then
+    :
+elif grep -q "externally-managed-environment" /tmp/pip_err.log; then
+    echo "  检测到系统 Python 环境限制，使用 --break-system-packages 重试..."
+    pip3 install --break-system-packages pyinstaller opencv-python numpy
+else
+    cat /tmp/pip_err.log
+    exit 1
+fi
 brew install ffmpeg dylibbundler
 
 FFMPEG_BIN="$(which ffmpeg)"

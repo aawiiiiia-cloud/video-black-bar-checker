@@ -69,8 +69,13 @@ echo "[检查] opencv + numpy..."
 python3 -c "import cv2; import numpy" 2>/dev/null
 if [ $? -ne 0 ]; then
     echo "  未安装，正在自动安装（首次约 1-2 分钟）..."
-    python3 -m pip install --quiet opencv-python numpy
-    if [ $? -ne 0 ]; then
+    if python3 -m pip install --quiet opencv-python numpy 2>/tmp/pip_err.log; then
+        :
+    elif grep -q "externally-managed-environment" /tmp/pip_err.log && \
+         python3 -m pip install --quiet --break-system-packages opencv-python numpy; then
+        echo "  （检测到系统 Python 环境限制，已使用 --break-system-packages 重试成功）"
+    else
+        cat /tmp/pip_err.log
         echo "  ✗ 安装失败，请手动执行: python3 -m pip install opencv-python numpy"
         read -p "按回车键退出..." _
         exit 1
